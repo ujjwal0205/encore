@@ -1,0 +1,93 @@
+# =====================================================================
+# docker-compose.yml: Encore local infrastructure.
+# command to run all three services:  docker compose up -d
+#   - postgres : main database (source of truth)
+#   - redis    : fast in-memory store (queue, cache, pub/sub; Phase 2+)
+#   - mailpit  : fake email server (Phase 4 emails yahan dikhenge)
+# =====================================================================
+
+# Project name. Container, volumes aur network names will start with this prefix.
+name: encore
+
+services:
+  # -------------------------------------------------------------------
+  # PostgreSQL 17
+  # -------------------------------------------------------------------
+  postgres:
+    image: postgres:17-alpine
+    container_name: encore_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is missing in .env}
+    ports:
+      # "host_ip:host_port:container_port"
+      # 127.0.0.1 = sirf tumhari machine se connect ho sakta hai, WiFi pe
+      # baitha koi aur nahi. ':-5434' = agar variable na mile toh default 5434.
+      - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      # Named volume 'postgres-data' ko container ke andar us folder se jodo
+      # jahan Postgres apna data rakhta hai. Container delete ho jaye, tab bhi
+      # data volume mein safe rahega.
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        ["CMD", "pg_isready", "-U", "${POSTGRES_USER}", "-d", "${POSTGRES_DB}"]
+      interval: 5s # Check every 5 seconds
+      timeout: 5s # Wait up to 5 seconds for a response
+      retries: 5 # Try 5 times before marking as unhealthy
+    deploy:
+      resources:
+        limits:
+          # Memory limit for the container
+          memory: 512M
+
+  # -------------------------------------------------------------------
+  # Redis 7
+  # -------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: encore_redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      # Redis kabhi kabhi apna data /data mein snapshot karta hai.
+      # Volume se restart ke baad bhi waiting-room queue jaisa data bacha rahega.
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  # -------------------------------------------------------------------
+  # Mailpit: fake SMTP server + web UI
+  # -------------------------------------------------------------------
+  mailpit:
+    # Dev-only tool, will not work in production.
+    image: axllent/mailpit:latest
+    container_name: encore_mailpit
+    restart: unless-stopped
+    ports:
+      # SMTP: Spring boot will send emails to this port.
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
+      # Web UI: open http://localhost:8025 in browser to see emails.
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+      # Note: HealthCheck is already built-in for Mailpit.
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+# Named volumes for persistent data storage.
+# Containers can be deleted and recreated, but data in these volumes will persist.
+volumes:
+  # Named volumes for persistent data storage
+  postgres-data:
+  redis-data:
