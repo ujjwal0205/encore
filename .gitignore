@@ -1,0 +1,56 @@
+# =====================================================================
+# .gitignore: git ko batata hai ki kaunsi files ko track NAHI karna.
+# Rule: jo cheez dobara generate ho sakti hai (build output, node_modules)
+#       ya jo secret hai (.env) woh repo mein nahi jaati.
+# Note: gitignore mein comment sirf line ke SHURU mein '#' se hota hai.
+#       Line ke beech mein '#' likhoge toh woh pattern ka hissa ban jayega.
+# =====================================================================
+
+#------- Secrets / env files -------
+.env
+.env.*
+#'!' ka matlab hai 'exception'; .env.example ko track karna chahiye.
+#Usme variable ke naam honge(bina asli values ke), taki doosre
+#developer (ya CI) ko pta chale konse variables ki jarurat hai.
+!.env.example
+
+
+# ----- Java / Maven -----
+#Maven compile karke sare output target/ mein dalta hai
+#(.class files, jar). ye har build pe doobara ban jaate hain isliye track nahi karna chahiye.
+target/
+# Compiled Java bytecode (agar target ke bahar bana)
+*.class
+#JVM crash hone pe ye log files banti hai
+hs_err_pid*
+replay_pid*
+
+# ----- Node / Next.js -----
+# npm packages. Ye hazaaron files hain, package.json se dobara install hoti hain
+node_modules/
+# Next.js ka build output aur cache
+.next/
+out/
+# TypeScript incremental build cache
+*.tsbuildinfo
+# Next.js ye file khud generate karta hai
+next-env.d.ts
+
+# ----- Logs -----
+*.log
+logs/
+
+# ----- IDE / Editor -----
+# IntelliJ ki settings (agar kabhi use kiya)
+.idea/
+*.iml
+# VS Code ki personal settings ignore karo...
+.vscode/*
+# ...lekin recommended extensions ki list share karo
+!.vscode/extensions.json
+
+# ----- Operating system junk -----
+# Windows thumbnail cache
+Thumbs.db
+# macOS folder metadata
+.DS_Store

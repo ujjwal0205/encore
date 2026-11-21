@@ -1,0 +1,24 @@
+# =====================================================================
+# .gitattributes: git ko batata hai ki files ko kaise handle karna hai.
+# Yahan hum LINE ENDINGS fix kar rahe hain.
+# =====================================================================
+
+# Saari text files repo mein LF ('\n') line ending ke saath store hongi.
+# 'text=auto' = git khud pehchanega ki file text hai ya binary.
+* text=auto eol=lf
+
+# Windows batch scripts ko Windows wali CRLF ('\r\n') chahiye,
+# warna cmd.exe unhe theek se nahi chalata. (Jaise mvnw.cmd)
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Ye binary files hain. Git inme kuch change na kare aur diff na dikhaye.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.jar binary
+*.glb binary
