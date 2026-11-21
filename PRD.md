@@ -123,7 +123,7 @@ All colours are design tokens (CSS variables), so a mode is just a different set
 | Tech | Use | New vs Taskboard? |
 |---|---|---|
 | Java 21 (Temurin) | Records, sealed interfaces, pattern matching, virtual threads | Deeper use |
-| Spring Boot 4.1.x, Maven wrapper | Same as Taskboard, so setup is familiar | Same |
+| Spring Boot 4.2.x, Maven wrapper | Same as Taskboard, so setup is familiar | Same |
 | Spring Web MVC | REST controllers | Same |
 | Spring Data JPA + Hibernate | ORM | Same |
 | **Flyway** | Versioned SQL migrations (`ddl-auto=validate`) | **New** |
@@ -449,3 +449,4 @@ Microservices, Kafka, Kubernetes (saved for the next project); seat-level dynami
 | Date | Change |
 |---|---|
 | 2026-11-20 | Plan v1 created |
+| 2026-11-21 | Spring Boot 4.1.x → 4.2.x (4.2.0 is the current stable release on Spring Initializr) |
