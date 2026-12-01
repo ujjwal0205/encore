@@ -37,6 +37,11 @@ spring:
       # tables match karte hain. Tables Flyway banayega.
       ddl-auto: validate
 
+  flyway:
+    # db/migration mein kisi SQL file ka naam galat ho (jaise V1_x.sql,ek
+    # underscore) toh use ignore karne ke bajaye app start hone se rok do.
+    validate-migration-naming: true
+
 server:
   # PRD: 8081
   port: ${SERVER_PORT:8081}
