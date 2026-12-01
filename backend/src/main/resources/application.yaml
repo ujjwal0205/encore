@@ -1,3 +1,54 @@
+# =====================================================================
+# application.yaml: COMMON config, jo har environment (dev/test/prod) mein lagti hai.
+# Jo cheez environment ke hisaab se badalti hai, woh ${PLACEHOLDER} se aati hai.
+# Profile-specific files (application-dev.yaml) iske UPAR override karti hain.
+# =====================================================================
+
 spring:
   application:
+    # App ka name: logs mein [encore] dikhata hai
     name: encore
+
+  config:
+    # Project root ki .env file ko as properties import karo, taaki
+    # POSTGRES_PASSWORD jaise variables ko ${POSTGRES_PASSWORD} se access kar sako.
+    # Do paths: './mvnw' backend/ folder se chalta hai (../.env), lekin VS Code
+    # ka Run button D:\Encore se chala sakta hai (.env). 'optional:' = file na
+    # mile toh error nahi (CI/prod mein asli env variables honge).
+    import: "optional:file:.env[.properties],optional:file:../.env[.properties]"
+
+  profiles:
+    # koi profile explicitly active na ho to 'dev' mano.
+    # Production mein SPRING_PROFILES_ACTIVE=prod set karna hoga.
+    default: dev
+
+  datasource:
+    # JDBC URL format: jdbc:<db-type>://<host>:<port>/<database>
+    # Port aur DB name .env se, nahi milta toh default(5434 / encore)
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5434}/${POSTGRES_DB:encore}
+    username: ${POSTGRES_USER:encore}
+    password: ${POSTGRES_PASSWORD}
+
+  jpa:
+    # Open Session in View band karo
+    open-in-view: false
+    hibernate:
+      # Hibernate tables Banayega nahi, sirf check karega ki entities par
+      # tables match karte hain. Tables Flyway banayega.
+      ddl-auto: validate
+
+server:
+  # PRD: 8081
+  port: ${SERVER_PORT:8081}
+
+# -----------------------------------------------------
+# Encore ki apni settings, jo EncoreProperties record mein bind hoti hain.
+# -----------------------------------------------------
+encore:
+  # Frontend ka address(Phase 1 mein CORS aur cookies ke liye kaam ayega)
+  frontend-url: http://localhost:${FRONTEND_PORT:3001}
+  hold:
+    # Seat hold kitni der ka. '10m' = 10 minutes
+    duration: 10m
+    #ek hold mein max kitni seats
+    max-seats: 10

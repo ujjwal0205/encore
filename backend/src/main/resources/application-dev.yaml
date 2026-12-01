@@ -1,0 +1,22 @@
+# =====================================================================
+# application-dev.yaml: sirf 'dev' profile mein load hoti hai.
+# application.yaml ki values ke UPAR lagti hai. Yahan development ki
+# convenience settings hain: zyada logs, SQL dikhana.
+# =====================================================================
+
+logging:
+  level:
+    #Humare apne code (com.encore.*) ke bebug logs dekhao
+    com.encore: debug
+    # Hibernate ke SQL queries bhi console mein dikhao
+    org.hibernate.SQL: debug
+    # SQL ke '?' parameters ki asli values bhi dikhao (sirf dev mein!
+    # prod mein isse sensitive data leak ho sakta hai)
+    org.hibernate.orm.jdbc.bind: trace
+
+spring:
+  jpa:
+    properties:
+      hibernate:
+        # Hibernate ke SQL queries ko console mein dikhao
+        format_sql: true
