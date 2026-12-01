@@ -47,6 +47,16 @@ server:
   port: ${SERVER_PORT:8081}
 
 # -----------------------------------------------------
+# Actuator: app health monitoring
+# -----------------------------------------------------
+management:
+  endpoints:
+    web:
+      exposure:
+        # HTTP pe SIRF health expose
+        include: health
+
+# -----------------------------------------------------
 # Encore ki apni settings, jo EncoreProperties record mein bind hoti hain.
 # -----------------------------------------------------
 encore:

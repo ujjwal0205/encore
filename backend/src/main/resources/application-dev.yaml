@@ -20,3 +20,10 @@ spring:
       hibernate:
         # Hibernate ke SQL queries ko console mein dikhao
         format_sql: true
+
+management:
+  endpoint:
+    health:
+      # Dev mein har component ki report dikhao. Prod mein default
+      # 'never' rahega, yaani sirf UP/DOWN.
+      show-details: always
