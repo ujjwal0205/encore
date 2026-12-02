@@ -70,16 +70,28 @@ Each feature has a phase number (§11) and a priority: **Must** = part of the po
 
 ## 5. UI / UX vision
 
-### 5.1 Modes (themes)
+### 5.1 Modes (themes + effects)
 
-| Mode | Look |
+Two **independent** settings, so a user can combine them (for example Dark + Lite on an old phone):
+
+**Theme** (colours), stored by `next-themes` as a class on `<html>`:
+
+| Theme | Look |
 |---|---|
 | **Light** | Clean, airy, lots of white space |
 | **Dark** | Default. Deep navy/black, glowing accents |
-| **Cinema** | "House lights down" immersive mode. Everything except the stage and seat map dims, and gets a spotlight glow and subtle film grain. Switches on automatically on the seat-selection step if the user enables it |
-| **Lite** | Turns off 3D, heavy blur and large animations. For low-end phones and slow networks. Also turns on automatically when `prefers-reduced-motion` is set |
+| **Cinema** | "House lights down" immersive mode. Very dark warm background with a spotlight-gold accent. Later (Phase 6): everything except the stage and seat map dims, with a spotlight glow and subtle film grain, and it can switch on automatically on the seat-selection step if the user enables it |
 
-All colours are design tokens (CSS variables), so a mode is just a different set of token values.
+**Effects** (performance), stored in `localStorage` as `data-effects` on `<html>`:
+
+| Effects | Behaviour |
+|---|---|
+| **Full** | Default. 3D, animations, blur |
+| **Lite** | Turns off 3D, heavy blur and large animations. For low-end phones and slow networks. Turns on automatically when `prefers-reduced-motion` is set, unless the user picked Full |
+
+All colours are design tokens (CSS variables), so a theme is just a different set of token values. Seat-status colours (`--seat-available`, `--seat-held`, `--seat-booked`, `--seat-selected`) are tokens too, shared by the 2D map and the 3D stadium.
+
+> **Hinglish mein: do settings kyun?** Lite rang ka sawaal nahi, speed ka sawaal hai. Agar Lite ek "theme" hota toh Lite chunte hi rang bhi badal jaate. Purane phone wala user dark + lite chahega, isliye dono alag switches hain.
 
 ### 5.2 Visual effects & components
 
@@ -583,3 +595,4 @@ The 3D view uses **the same data and APIs** as the 2D map. Loading is split so t
 | 2026-11-20 | Plan v1 created |
 | 2026-11-21 | Spring Boot 4.1.x → 4.2.x (4.2.0 is the current stable release on Spring Initializr) |
 | 2026-12-02 | Added §17 3D stadium design (living section). Updated S6, §5.2, §6.2, §9 (seat coordinates in metres + `facing_deg`), §10, §11, §13 and §14 to point to it |
+| 2026-12-02 | §5.1: Light/Dark/Cinema (theme) and Full/Lite (effects) are now two independent settings instead of one 4-way mode. Seat-status colours are shared tokens |

@@ -17,7 +17,7 @@ const LABELS: Record<Status, string> = {
 
 const COLORS: Record<Status, string> = {
   checking: "bg-muted-foreground",
-  up: "bg-green-500",
+  up: "bg-success",
   down: "bg-destructive",
 };
 
