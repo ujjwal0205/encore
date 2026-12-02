@@ -1,0 +1,82 @@
+# =====================================================================
+# CI: har push (main) aur har Pull Request pe GitHub ki saaf Ubuntu machine
+# pe backend ke tests aur frontend ka lint + build chalata hai.
+# GitHub sirf .github/workflows/ folder mein workflow files dhoondhta hai.
+# =====================================================================
+name: CI
+
+# Kab chale
+on:
+  push:
+    branches: [main]
+  # Har PR pe: merge se PEHLE pata chale ki kuch toota toh nahi
+  pull_request:
+
+# Workflow ko sirf code padhne ki permission (kam se kam permission do)
+permissions:
+  contents: read
+
+# Same branch pe naya push aaye toh purana chal raha run cancel karo
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------- Job 1: Backend (Spring Boot) ----------
+  backend:
+    name: Backend (Java 21)
+    # GitHub ki free Linux VM. Docker pehle se hai, Testcontainers ke liye zaroori
+    runs-on: ubuntu-latest
+    # Kuch atak jaaye toh 15 min baad band (default 6 ghante hai)
+    timeout-minutes: 15
+    # Saari 'run' commands backend/ folder ke andar chalein
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      # Repo ka code VM pe download karo
+      - uses: actions/checkout@v6
+
+      # Java 21 (Temurin, jo local pe hai) + Maven dependencies ka cache.
+      # 'uses' steps pe working-directory nahi lagta, isliye pom.xml ka poora path
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      # -B = batch mode (saaf logs). verify = compile + test + jar package
+      - name: Build and test
+        run: ./mvnw -B verify
+
+  # ---------- Job 2: Frontend (Next.js) ----------
+  # Backend job ke saath PARALLEL chalta hai (alag machine)
+  frontend:
+    name: Frontend (Next.js)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v6
+
+      # Node 26 (jo local pe hai) + npm downloads ka cache
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # 'ci' install NAHI: sirf package-lock.json ke exact versions, lock file nahi badalti
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
