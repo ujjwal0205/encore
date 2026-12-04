@@ -139,7 +139,7 @@ All colours are design tokens (CSS variables), so a theme is just a different se
 | Spring Web MVC | REST controllers | Same |
 | Spring Data JPA + Hibernate | ORM | Same |
 | **Flyway** | Versioned SQL migrations (`ddl-auto=validate`) | **New** |
-| Spring Security + JWT (jjwt) | Access token (15 min) + **refresh token in httpOnly cookie with rotation** | **Upgraded** |
+| Spring Security + **OAuth2 Resource Server** (JWT, HS256 via Nimbus) | Access token (15 min) verified by Spring's built-in bearer-token support, no custom JWT filter. **Refresh token in httpOnly cookie with rotation** | **Upgraded** |
 | **Spring Data Redis** | Waiting room, pub/sub, caching, rate limiting, viewer counts | **New** |
 | **Spring Cache** | Cache event listings in Redis | **New** |
 | **SseEmitter** (Server-Sent Events) | Live seat map stream | **New** |
@@ -596,3 +596,4 @@ The 3D view uses **the same data and APIs** as the 2D map. Loading is split so t
 | 2026-11-21 | Spring Boot 4.1.x → 4.2.x (4.2.0 is the current stable release on Spring Initializr) |
 | 2026-12-02 | Added §17 3D stadium design (living section). Updated S6, §5.2, §6.2, §9 (seat coordinates in metres + `facing_deg`), §10, §11, §13 and §14 to point to it |
 | 2026-12-02 | §5.1: Light/Dark/Cinema (theme) and Full/Lite (effects) are now two independent settings instead of one 4-way mode. Seat-status colours are shared tokens |
+| 2026-12-04 | §6.1: JWTs are issued and verified with Spring Security's OAuth2 Resource Server (Nimbus) instead of jjwt plus a hand-written filter |
