@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 
 
 //Sirf Web layer load karo: Db nahi 
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 //test ke andar ki class scan mein nhi aati, isliye khud jodni padti hai
 @Import(GlobalExceptionHandlerTests.FakeController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class GlobalExceptionHandlerTests {
     
     @Autowired
