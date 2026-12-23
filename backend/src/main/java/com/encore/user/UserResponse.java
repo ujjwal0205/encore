@@ -1,13 +1,10 @@
-package com.encore.auth;
+package com.encore.user;
 
 import java.time.Instant;
 import java.util.UUID;
 
-import com.encore.user.Role;
-import com.encore.user.User;
-
 public record UserResponse(
-    UUID id, 
+    UUID id,
     String email,
     String name,
     Role role,
@@ -24,4 +21,4 @@ public record UserResponse(
             user.getCreatedAt()
         );
     }
-} 
+}

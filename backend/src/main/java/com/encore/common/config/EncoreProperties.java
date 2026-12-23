@@ -1,11 +1,13 @@
 package com.encore.common.config;
 
 import java.time.Duration;
+import java.util.Base64;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -35,7 +37,10 @@ public record EncoreProperties(
     // @Valid: nested record(Hold) ke andar ki validations bhi chalao.
     // Iske bina Hold ke andar ke @Min/@Max ignore ho jayenge!
     // @NotNull: 'hold': section hi missing ho to error.
-    @Valid @NotNull Hold hold
+    @Valid @NotNull Hold hold,
+
+    // 'encore.jwt.*'
+    @Valid @NotNull Jwt jwt
 ){
     /**
      * Nested record: 'encore.hold.*' settings
@@ -53,5 +58,31 @@ public record EncoreProperties(
         @Min(1) @Max(10) int maxSeats
     ){
 
+    }
+
+    /**
+     * 'encore.jwt.*' settings;
+     */
+    public record Jwt(
+        @NotBlank String secret,
+        @NotBlank String issuer,
+        @NotNull  Duration accessTokenTtl
+    ){
+        // Base64 text -> asli bytes
+        public byte[] secretBytes(){
+            return Base64.getDecoder().decode(secret);
+        }
+
+        @AssertTrue(message = "must be Base64 and at least 32 bytes")
+        public boolean isSecretStrong(){
+            if(secret == null){
+                return true;
+            }
+            try {
+                return secretBytes().length >= 32;
+            } catch (IllegalArgumentException ex) {
+                return false;
+            }
+        }
     }
 }

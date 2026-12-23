@@ -67,3 +67,10 @@ encore:
     duration: 10m
     #ek hold mein max kitni seats
     max-seats: 10
+
+  # ------------JWT-----------------------
+  jwt:
+    # from .env
+    secret: ${JWT_SECRET}
+    issuer: encore
+    access-token-ttl: 15m

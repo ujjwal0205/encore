@@ -1,5 +1,8 @@
 package com.encore.common.config;
 
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -8,19 +11,48 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+
 /**
- * SecurityBeans
+ * Security related beans: password hashing, JWT creation/check, HTTP Security Rules.
 */
 @Configuration  // is class mein @Bean methods hain: Spring unke objects bana ke rakhega
-
 public class SecurityBeans {
 
     @Bean
     PasswordEncoder passwordEncoder() {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    @Bean
+    SecretKey jwtSigningKey(EncoreProperties props){
+        return  new SecretKeySpec(props.jwt().secretBytes(),"HmacSHA256");
+    }
+
+    @Bean
+    JwtEncoder jwtEncoder(SecretKey  jwtSigningKey){
+        return new NimbusJwtEncoder(new ImmutableSecret<>(jwtSigningKey));
+    }
+
+    @Bean
+    JwtDecoder jwtDecoder(SecretKey jwtSigningKey, EncoreProperties props){
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(jwtSigningKey)
+                .macAlgorithm(MacAlgorithm.HS256)
+                .build();
+        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(props.jwt().issuer()));
+        return decoder;
     }
 
     //Har HTTP request controller se phele is chain ke filters se pass hai.
@@ -29,6 +61,16 @@ public class SecurityBeans {
         HttpSecurity http,
 
         @Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver) throws Exception{
+
+        AuthenticationEntryPoint entryPoint = (request, response, authException) ->
+            exceptionResolver.resolveException(request, response, null, authException);
+
+        JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
+        authorities.setAuthoritiesClaimName("roles");
+        authorities.setAuthorityPrefix("ROLE_");
+        JwtAuthenticationConverter jwtConverter = new JwtAuthenticationConverter();
+        jwtConverter.setJwtGrantedAuthoritiesConverter(authorities);
+
 
         http
 
@@ -47,12 +89,15 @@ public class SecurityBeans {
                     "/api/auth/refresh",
                     "/api/auth/logout").permitAll()
 
-            .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
-            .anyRequest().authenticated())
+                .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                .anyRequest().authenticated())
 
+            .oauth2ResourceServer(oauth -> oauth
+                    .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))
+                    .authenticationEntryPoint(entryPoint)
+            )
             .exceptionHandling(ex -> ex
-                    .authenticationEntryPoint((request, response, authException) ->
-                        exceptionResolver.resolveException(request, response, null, authException))
+                    .authenticationEntryPoint(entryPoint)
                     .accessDeniedHandler((request , response , accessDeniedException) ->
                         exceptionResolver.resolveException(request, response, null, accessDeniedException)));
         return http.build();

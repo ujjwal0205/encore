@@ -1,0 +1,6 @@
+# --------------------------------------
+# Only for test.
+
+encore:
+  jwt:
+    secret: dGVgeC1vdfx5LAVlY3JddF1ub3QtZm9yLXByb2R1Y3Rpb24hIQ==
