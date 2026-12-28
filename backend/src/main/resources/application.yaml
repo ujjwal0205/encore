@@ -79,3 +79,10 @@ encore:
   refresh:
     token-ttl: 7d
     cookie-secure: true
+
+  # -------LOGIN RATE LIMIT ---------------
+  rate-limit:
+    login:
+      # (IP + email) ke liye kitne try
+      capacity: 5
+      period: 1m

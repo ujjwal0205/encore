@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.encore.user.UserResponse;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -20,10 +21,13 @@ public class AuthController {
 
     private final AuthService authService;
     private final RefreshCookie refreshCookie;
+    private final LoginRateLimiter loginRateLimiter;
 
-    public AuthController(AuthService authService, RefreshCookie refreshCookie) {
+    public AuthController(AuthService authService, RefreshCookie refreshCookie,
+                          LoginRateLimiter loginRateLimiter) {
         this.authService = authService;
         this.refreshCookie = refreshCookie;
+        this.loginRateLimiter = loginRateLimiter;
     }
 
     //POST /api/auth/register
@@ -36,7 +40,9 @@ public class AuthController {
 
     //POST /api/auth/login -> 200 + accessToken
     @PostMapping("/login")
-    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request,
+                                               HttpServletRequest httpRequest) {
+        loginRateLimiter.check(httpRequest.getRemoteAddr(), request.email());
         return withRefreshCookie(authService.login(request));
     }
 

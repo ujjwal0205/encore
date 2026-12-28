@@ -27,7 +27,6 @@ public class User {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-
     @Column(nullable = false, length = 254)
     private String email;
 
@@ -45,7 +44,6 @@ public class User {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-
     //JPA ko khaali constructor chahiye: DB se padhte waqt pehle khaali object
     //banata hai, phir fields bharta hai.
     protected User(){
@@ -59,9 +57,11 @@ public class User {
         this.role = role;
     }
 
-
-    // Sirf getters. Setters nahi, taki koi kahi se bhi user.setRole(ADMIN) na kar sake.
-    // Badlav chahiye hoga toh naam wala method ayega.
+    // Setters nahi, taki koi kahi se bhi user.setRole(ADMIN) na kar sake.
+    // Badlav sirf naam wale method se, jaise changeRole (admin ka kaam, UserService mein check).
+    public void changeRole(Role newRole){
+        this.role = newRole;
+    }
 
     public UUID getId() {
         return id;

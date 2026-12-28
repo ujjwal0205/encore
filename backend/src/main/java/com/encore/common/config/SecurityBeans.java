@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
@@ -29,6 +30,7 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
  * Security related beans: password hashing, JWT creation/check, HTTP Security Rules.
 */
 @Configuration  // is class mein @Bean methods hain: Spring unke objects bana ke rakhega
+@EnableMethodSecurity
 public class SecurityBeans {
 
     @Bean
@@ -71,7 +73,6 @@ public class SecurityBeans {
         JwtAuthenticationConverter jwtConverter = new JwtAuthenticationConverter();
         jwtConverter.setJwtGrantedAuthoritiesConverter(authorities);
 
-
         http
 
             .csrf(csrf -> csrf.disable())
@@ -81,15 +82,14 @@ public class SecurityBeans {
 
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST,
                     "/api/auth/register",
                     "/api/auth/login",
                     "/api/auth/refresh",
                     "/api/auth/logout").permitAll()
-
                 .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated())
 
             .oauth2ResourceServer(oauth -> oauth

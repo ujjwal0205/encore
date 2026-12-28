@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 /**
  * Encore ki saari custom settings, jo application.yaml ke 'encore:' section se aati hain.
@@ -25,7 +26,6 @@ import jakarta.validation.constraints.NotNull;
  * Use kaise karein: kisi bhi Spring bean ke constructor mein
  * 'EncoreProperties props' maango, Spring de dega.
  */
-
 
 @ConfigurationProperties(prefix = "encore")
 @Validated
@@ -42,7 +42,10 @@ public record EncoreProperties(
     // 'encore.jwt.*'
     @Valid @NotNull Jwt jwt,
 
-    @Valid @NotNull Refresh refresh
+    @Valid @NotNull Refresh refresh,
+
+    // 'encore.rate-limit.*'
+    @Valid @NotNull RateLimit rateLimit
 ){
     /**
      * Nested record: 'encore.hold.*' settings
@@ -97,4 +100,15 @@ public record EncoreProperties(
     ) {
     }
 
+    /**
+     * 'encore.rate-limit.*' settings.
+     */
+    public record RateLimit(@Valid @NotNull Login login) {
+
+        public record Login(
+            @Positive int capacity,
+            @NotNull Duration period
+        ) {
+        }
+    }
 }
