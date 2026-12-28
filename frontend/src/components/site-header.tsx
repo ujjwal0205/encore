@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ThemeSwitcher } from "./theme-switcher";
 import { EffectsToggle } from "./effects-toggle";
-import { Button } from "./ui/button";
+import { UserMenu } from "./auth/user-menu";
 
 export function SiteHeader() {
   return (
@@ -18,10 +18,7 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-1">
           <ThemeSwitcher />
           <EffectsToggle />
-          {/* 1.8 mein: logged in ho toh naam + Logout */}
-          <Button asChild variant="outline" size="sm" className="ml-2">
-            <Link href="/login">Log in</Link>
-          </Button>
+          <UserMenu />
         </div>
       </div>
     </header>

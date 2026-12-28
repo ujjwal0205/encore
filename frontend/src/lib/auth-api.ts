@@ -1,5 +1,6 @@
 import { apiFetch } from "./api";
 import type { LoginInput, RegisterInput } from "./auth-schema";
+import { authFetch } from "./session";
 
 export type TokenResponse = {
   accessToken: string;
@@ -27,4 +28,12 @@ export function register(input: RegisterInput) {
     method: "POST",
     body: JSON.stringify(input),
   });
+}
+
+export function logout() {
+  return apiFetch<void>("/api/auth/logout", { method: "POST" });
+}
+
+export function fetchMe() {
+  return authFetch<UserResponse>("/api/users/me");
 }

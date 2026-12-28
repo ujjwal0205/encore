@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -21,11 +20,12 @@ import { ApiError } from "@/lib/api";
 import { login } from "@/lib/auth-api";
 import { type LoginInput, loginSchema } from "@/lib/auth-schema";
 
+import { useAuth } from "./auth-provider";
 import { FormField, FormMessage, fieldAria } from "./form-parts";
 import { PasswordInput } from "./password-input";
 
 export function LoginForm({ registered }: { registered: boolean }) {
-  const router = useRouter();
+  const auth = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
   const cooldown = useCountdown();
 
@@ -46,8 +46,8 @@ export function LoginForm({ registered }: { registered: boolean }) {
     setFormError(null);
 
     try {
-      await login(values);
-      router.replace("/");
+      const { accessToken } = await login(values);
+      await auth.signIn(accessToken);
     } catch (error) {
       if (!(error instanceof ApiError)) {
         setFormError("Something went wrong. Please try again.");
@@ -113,7 +113,13 @@ export function LoginForm({ registered }: { registered: boolean }) {
             />
           </FormField>
 
-          <Button type="submit" size="lg" disabled={isSubmitting || blocked}>
+          <Button
+            type="submit"
+            size="lg"
+            disabled={
+              isSubmitting || blocked || auth.status === "authenticated"
+            }
+          >
             {blocked
               ? `Try again in ${cooldown.secondsLeft}s`
               : isSubmitting

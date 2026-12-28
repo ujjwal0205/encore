@@ -3,6 +3,7 @@
 import { useEffects } from "@/lib/effects";
 import { ThemeProvider } from "next-themes";
 import { useEffect } from "react";
+import { AuthProvider } from "./auth/auth-provider";
 
 // Effects ki value ko <html data-effects="..."> pe lagata hai, taaki CSS use kar sake.
 // Kuch dikhata nahi (return null), sirf DOM pe attribute set karta hai.
@@ -27,7 +28,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       disableTransitionOnChange
     >
       <EffectsAttribute />
-      {children}
+      <AuthProvider>{children}</AuthProvider>
     </ThemeProvider>
   );
 }
