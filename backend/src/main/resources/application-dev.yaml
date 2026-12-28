@@ -27,3 +27,7 @@ management:
       # Dev mein har component ki report dikhao. Prod mein default
       # 'never' rahega, yaani sirf UP/DOWN.
       show-details: always
+
+encore:
+  refresh:
+    cookie-secure: false

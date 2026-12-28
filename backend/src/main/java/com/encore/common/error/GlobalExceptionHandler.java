@@ -44,6 +44,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler{
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Invalid email or password");
     }
 
+    //401: refresh token invalid / expired / reused
+    @ExceptionHandler(UnauthorizedException.class)
+    public ProblemDetail handleUnauthorized(UnauthorizedException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
     //401: no token / expire
     @ExceptionHandler(AuthenticationException.class)
     public ProblemDetail handleAuthentication(AuthenticationException ex){
@@ -63,7 +69,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler{
         // Poora Stack Trace sirf server log me
         log.error("Unexpected error", ex);
 
-        // Client ko ex.getMessage() kabhi nhi, 
+        // Client ko ex.getMessage() kabhi nhi,
         return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");
     }
 
@@ -75,7 +81,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler{
         HttpStatusCode status,
         WebRequest request
     ){
-    
+
         //Har fieldError ko hamare chote record mein badlo
         List<FieldErrorResponse> errors = ex.getBindingResult().getFieldErrors().stream()
             .map(error -> new FieldErrorResponse(error.getField(), error.getDefaultMessage()))

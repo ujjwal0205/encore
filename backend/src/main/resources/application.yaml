@@ -74,3 +74,8 @@ encore:
     secret: ${JWT_SECRET}
     issuer: encore
     access-token-ttl: 15m
+
+  # ------ REFRESH TOKENS------------------
+  refresh:
+    token-ttl: 7d
+    cookie-secure: true

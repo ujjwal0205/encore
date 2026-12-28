@@ -1,6 +1,9 @@
 package com.encore.auth;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,11 +17,13 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
-    
-    private final AuthService authService;
 
-    public AuthController(AuthService authService) {
+    private final AuthService authService;
+    private final RefreshCookie refreshCookie;
+
+    public AuthController(AuthService authService, RefreshCookie refreshCookie) {
         this.authService = authService;
+        this.refreshCookie = refreshCookie;
     }
 
     //POST /api/auth/register
@@ -31,7 +36,30 @@ public class AuthController {
 
     //POST /api/auth/login -> 200 + accessToken
     @PostMapping("/login")
-    public TokenResponse login(@Valid @RequestBody LoginRequest request) {
-        return authService.login(request);
+    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
+        return withRefreshCookie(authService.login(request));
+    }
+
+    //POST /api/auth/refresh -> cookie se refresh token, naya cookie + naya access token
+    @PostMapping("/refresh")
+    public ResponseEntity<TokenResponse> refresh(
+            @CookieValue(name = RefreshCookie.NAME, required = false) String refreshToken) {
+        return withRefreshCookie(authService.refresh(refreshToken));
+    }
+
+    //POST /api/auth/logout -> 204, cookie mitao
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(
+            @CookieValue(name = RefreshCookie.NAME, required = false) String refreshToken) {
+        authService.logout(refreshToken);
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, refreshCookie.clear().toString())
+                .build();
+    }
+
+    private ResponseEntity<TokenResponse> withRefreshCookie(LoginResult result){
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, refreshCookie.create(result.refreshToken()).toString())
+                .body(result.tokens());
     }
 }

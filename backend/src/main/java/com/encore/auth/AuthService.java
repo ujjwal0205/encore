@@ -18,21 +18,24 @@ import com.encore.user.UserResponse;
 
 @Service
 public class AuthService {
-    
+
     private static final String EMAIL_TAKEN = "Email is already registered";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
 
     private final String dummyPasswordHash;
 
 
     //Constructor Injection || Dependency Injection.
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder , JwtService jwtService){
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder , JwtService jwtService,
+        RefreshTokenService refreshTokenService){
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.refreshTokenService = refreshTokenService;
         this.dummyPasswordHash = passwordEncoder.encode("dummy-password-for-timing");
     }
 
@@ -63,8 +66,8 @@ public class AuthService {
         return UserResponse.from(user);
     }
 
-    @Transactional(readOnly = true)
-    public TokenResponse login(LoginRequest request){
+    @Transactional
+    public LoginResult login(LoginRequest request){
         Optional<User> user = userRepository.findByEmail(normalizeEmail(request.email()));
 
         String hash = user.map(u -> u.getPasswordHash()).orElse(dummyPasswordHash);
@@ -73,8 +76,18 @@ public class AuthService {
         if(user.isEmpty() || !passwordMatches) {
             throw new BadCredentialsException("Invalid email or password");
         }
+        User found = user.get();
+        return new LoginResult(jwtService.issueAccessToken(found), refreshTokenService.issueNewFamily(found));
+    }
 
-        return jwtService.issueAccessToken(user.get());
+    public LoginResult refresh(String rawRefreshToken){
+        RefreshTokenService.Rotation rotation = refreshTokenService.rotate(rawRefreshToken);
+
+        return new LoginResult(jwtService.issueAccessToken(rotation.user()), rotation.refreshToken());
+    }
+
+    public void logout(String rawRefreshToken){
+        refreshTokenService.revokeFamilyOf(rawRefreshToken);
     }
 
     static String normalizeEmail(String email){
